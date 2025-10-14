@@ -1,0 +1,167 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>ni.gob.inss.planillapensiones</groupId>
+  <artifactId>planillla-pensiones-parallel</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>Planilla de Pensiones con Paralelismo</name>
+
+  <properties>
+    <java.version>21</java.version>
+    <junit.version>5.10.0</junit.version>
+    <hikari.version>5.0.1</hikari.version>
+    <mssqljdbc.version>13.2.0.jre11</mssqljdbc.version>
+    <slf4j.version>2.0.17</slf4j.version>
+    <logback.version>1.5.19</logback.version>
+    <surefire.version>3.2.5</surefire.version>
+
+    <!-- versiones por módulo (centralizadas) -->
+    <planilla-core.version>0.1.0</planilla-core.version>
+    <planilla-persistence.version>0.1.0</planilla-persistence.version>
+    <planilla-cli.version>0.1.0</planilla-cli.version>
+      
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
+    <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+    <!-- versiones "oficiales" para módulos internos y libs -->
+      <dependency>
+        <groupId>ni.gob.inss.planillapensiones</groupId>
+        <artifactId>planilla-core</artifactId>
+        <version>${planilla-core.version}</version>
+      </dependency>    
+    
+      <dependency>
+        <groupId>ni.gob.inss.planillapensiones</groupId>
+        <artifactId>planilla-persistence</artifactId>
+        <version>${planilla-persistence.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>ni.gob.inss.planillapensiones</groupId>
+        <artifactId>planilla-cli</artifactId>
+        <version>${planilla-cli.version}</version>
+      </dependency>    
+    
+      <!-- versiones de libs externas -->        
+      <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter-api</artifactId>
+        <version>${junit.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter-engine</artifactId>
+        <version>${junit.version}</version>
+        <scope>test</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>com.microsoft.sqlserver</groupId>
+        <artifactId>mssql-jdbc</artifactId>
+        <version>${mssqljdbc.version}</version>
+      </dependency>
+      
+      <dependency>
+        <groupId>com.zaxxer</groupId>
+        <artifactId>HikariCP</artifactId>
+        <version>${hikari.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+        <version>${slf4j.version}</version>
+      </dependency>
+            
+      <dependency>
+        <groupId>ch.qos.logback</groupId>
+        <artifactId>logback-classic</artifactId>
+        <version>${logback.version}</version>
+      </dependency>
+            
+    </dependencies>
+  </dependencyManagement>
+
+  <modules>
+  	<module>planilla-core</module>
+  	<module>planilla-persistence</module>
+  	<module>planilla-cli</module>
+  </modules>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>${maven.enforcer.plugin.version}</version>
+        <executions>
+          <execution>
+            <id>enforce-deps</id>
+            <phase>validate</phase>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <!-- 1) Conflictos y alineamiento de dependencias -->
+                <requireUpperBoundDeps/>
+                <dependencyConvergence/>
+
+                <!-- 2) Versiones minimas de Java y Maven -->
+                <requireJavaVersion>
+                  <version>[21,)</version>
+                </requireJavaVersion>
+                <requireMavenVersion>
+                  <version>[3.9.0,)</version>
+                </requireMavenVersion>
+                  
+                <!-- 3) Prohibir bindings alternativos de SLF4J -->
+                <bannedDependencies>
+                  <excludes>
+                    <exclude>org.slf4j:slf4j-simple</exclude>
+                    <exclude>org.slf4j:slf4j-jdk14</exclude>
+                    <exclude>org.slf4j:slf4j-nop</exclude>
+                    <exclude>org.apache.logging.log4j:log4j-slf4j-impl</exclude>
+                    <exclude>org.apache.logging.log4j:log4j-slf4j2-impl</exclude>
+                  </excludes>
+                  <searchTransitive>true</searchTransitive>                  
+                </bannedDependencies>
+              </rules>
+              <fail>true</fail>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>        
+    </plugins>
+
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven.compiler.plugin.version}</version>
+          <configuration>
+            <release>${java.version}</release>
+          </configuration>
+        </plugin>
+
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>${surefire.version}</version>
+          <configuration>
+            <useModulePath>false</useModulePath>
+          </configuration>
+        </plugin>
+
+      </plugins>
+    </pluginManagement>
+  </build>
+
+</project>

@@ -1,0 +1,23 @@
+# Eclipse
+.settings/
+.project
+.classpath
+
+# Compiled class files
+*.class
+
+# Build output
+bin/
+target/
+
+# IDE-specific
+*.iml
+.idea/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+*.ps1
+assistai.key
+*.cmd
